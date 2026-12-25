@@ -33,6 +33,7 @@ class Unit : public sf::Drawable {
         void moveLeft(sf::Time elapsed, float multiplier=1);
         void moveRight(sf::Time elapsed, float multiplier=1);
         void move();
+        void keepInside(const sf::FloatRect& bounds);
 
         void look();    // Changes where character is looking in the X direction
 

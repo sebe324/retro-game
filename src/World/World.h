@@ -62,6 +62,8 @@ public:
 
     unsigned getSeed() const;
 
+    sf::FloatRect getPlayableBounds() const;
+
     Biomes getBiome(unsigned x, unsigned y) const;
 
     void setSizeX(unsigned x);

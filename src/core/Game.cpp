@@ -95,6 +95,7 @@ void Game::update(sf::Time elapsed, sf::Vector2f globalPos) {
         }
         else {
             monsters[i-1]->update(elapsed);
+            monsters[i-1]->keepInside(gameWorld.getPlayableBounds());
             monsters[i-1]->makeDecision(elapsed,*player,projectiles);
         }
     }
@@ -111,6 +112,7 @@ void Game::update(sf::Time elapsed, sf::Vector2f globalPos) {
         playerLvl.setString(Utils::toString(player->getLevel()));
     }
     player->update(elapsed,monsters);
+    player->keepInside(gameWorld.getPlayableBounds());
     updateParticles(elapsed);
     gameWorld.update(elapsed,player->getCenter());
 }
@@ -189,11 +191,20 @@ void Game::addMonster(int id, sf::Vector2f pos) {
             break;
         default:
             std::cout << "no monster found\n";
-            break;
+            return;
     }
+    const auto bounds = gameWorld.getPlayableBounds();
+    const auto& box = monsters.back()->hitbox;
+    if (box.left < bounds.left || box.top < bounds.top ||
+        box.left + box.width > bounds.left + bounds.width ||
+        box.top + box.height > bounds.top + bounds.height)
+        monsters.pop_back();
 }
 void Game::generateMonster() {
     sf::Vector2f pos(randomize(player->getCenter().x - 1000, 2000), randomize(player->getCenter().y - 1000, 2000));
+
+    if (!gameWorld.getPlayableBounds().contains(pos))
+        return;
 
     switch(getBiome(pos)) {
         case DEADLANDS:

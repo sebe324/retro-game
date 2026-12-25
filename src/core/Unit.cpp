@@ -1,4 +1,5 @@
 #include "Unit.h"
+#include <algorithm>
 
 Unit::Unit(std::string n, sf::Vector2f p, sf::Vector2f s, float spd) {
     speed = spd;
@@ -37,6 +38,21 @@ void Unit::move() {
     }
     hitbox.top += velocity.y;
     hitbox.left += velocity.x;
+}
+
+void Unit::keepInside(const sf::FloatRect& bounds) {
+    const float x = std::max(bounds.left, std::min(hitbox.left, bounds.left + bounds.width - hitbox.width));
+    const float y = std::max(bounds.top, std::min(hitbox.top, bounds.top + bounds.height - hitbox.height));
+    const sf::Vector2f correction(x - hitbox.left, y - hitbox.top);
+    if (correction == sf::Vector2f())
+        return;
+
+    if (correction.x != 0) velocity.x = 0;
+    if (correction.y != 0) velocity.y = 0;
+    hitbox.left = x;
+    hitbox.top = y;
+    for (int i = 0; i < bodyPartsNumber * 6; i++)
+        bodyParts[i].position += correction;
 }
 
 void Unit::look() {

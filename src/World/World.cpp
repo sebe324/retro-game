@@ -188,6 +188,13 @@ void World::update(sf::Time &elapsed, const sf::Vector2f &playerPos){
     //Change which biomes to show based on the player's position
 }
 
+sf::FloatRect World::getPlayableBounds() const {
+    // The five-tile blend strips have no neighbouring biome at the world edges.
+    const float border = 5 * tileSize;
+    const float biomeSize = biomeTileSize * tileSize;
+    return {border, border, sizeX * biomeSize - 2 * border, sizeY * biomeSize - 2 * border};
+}
+
 Biomes World::getBiome(unsigned x, unsigned y) const{
     return biomes[y*sizeX+x];
 }
